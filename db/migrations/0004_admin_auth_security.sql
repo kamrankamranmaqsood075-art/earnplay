@@ -1,5 +1,6 @@
 -- Admin transaction controls, verified-email state, one-time email tokens and audit trail.
 ALTER TABLE users ADD COLUMN email_verified_at TEXT;
+ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE withdrawal_requests ADD COLUMN payout_account_id TEXT REFERENCES payout_accounts(id);
 CREATE TABLE IF NOT EXISTS auth_email_tokens (
  id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

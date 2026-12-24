@@ -2,8 +2,6 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/server/auth';
 import { getDB } from '@/lib/server/db';
 import { rateLimit, rejectCrossOrigin } from '@/lib/server/request-security';
-export const runtime='edge';
-
 const allowed=['jazzcash','easypaisa','sadapay','upaisa','bank_iban'];
 const clean=(v:unknown,n=160)=>typeof v==='string'?v.trim().slice(0,n):'';
 async function audit(db:any,adminId:string,action:string,type:string,id:string,details:unknown){

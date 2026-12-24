@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS reward_plans (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   daily_view_limit INTEGER NOT NULL CHECK(daily_view_limit BETWEEN 0 AND 500),
-  reward_per_view_pkr INTEGER NOT NULL CHECK(reward_per_view_pkr BETWEEN 0 AND 100000),
+  reward_per_view_pkr INTEGER NOT NULL CHECK(reward_per_view_pkr BETWEEN 1 AND 100000),
   timer_seconds INTEGER NOT NULL CHECK(timer_seconds BETWEEN 5 AND 3600),
   reward_pool_id TEXT NOT NULL REFERENCES reward_pools(id),
   enabled INTEGER NOT NULL DEFAULT 0 CHECK(enabled IN (0,1)),

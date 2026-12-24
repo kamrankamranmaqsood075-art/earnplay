@@ -2,8 +2,6 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/server/auth';
 import { getDB } from '@/lib/server/db';
 import { rateLimit, rejectCrossOrigin } from '@/lib/server/request-security';
-export const runtime = 'edge';
-
 // Record only sponsor revenue that the admin has independently confirmed as received.
 export async function POST(req: Request) {
   const originError = rejectCrossOrigin(req); if (originError) return originError;

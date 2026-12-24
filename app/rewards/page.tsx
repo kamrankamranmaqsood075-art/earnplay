@@ -42,29 +42,30 @@ export default function RewardsPage() {
     try {
       const res=await fetch('/api/rewards/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:session.sessionId})});
       const data=await res.json();if(!res.ok)throw new Error(data.error||'Claim failed.');
-      setMessage(`Rs. ${data.amountPkr} credited to your wallet.`);setSession(null);await load();
+      setMessage(`Rs. ${data.amountPkr} added to your Daily Ad Rewards balance.`);setSession(null);await load();
     } catch(e:any){setError(e.message||'Claim failed.');}
     finally{setBusy(false);}
   }
 
   return <main style={{maxWidth:760,margin:'32px auto',padding:20,fontFamily:'Arial,sans-serif'}}>
-    <h1>Sponsored Rewards</h1>
-    <p>View EarnPlay-sponsored promotions. Rewards come only from the separate sponsored reward pool, not from third-party ad clicks.</p>
+    <h1>Daily Ad Rewards</h1>
+    <p>Explore eligible sponsor promotions and collect available rewards directly in your EarnPlay wallet.</p>
     {error&&<p role="alert" style={{color:'#b42318'}}>{error}</p>}
     {message&&<p role="status" style={{color:'#067647'}}>{message}</p>}
-    {!plan&&<section><h2>No active reward plan</h2><p>An active subscription is required before sponsored placements become available.</p></section>}
+    {!plan&&<section><h2>No active rewards plan</h2><p>Choose an eligible EarnPlay service plan to access available sponsored placements.</p></section>}
     {plan&&<section style={{border:'1px solid #ddd',borderRadius:12,padding:16,marginBottom:20}}>
       <h2>{plan.name}</h2>
-      <p>Reward per completed view: Rs. {plan.rewardPerViewPkr}</p>
-      <p>Daily claims: {plan.claimedToday} / {plan.dailyLimit}</p>
-      <p>Reward pool balance: Rs. {plan.poolAvailablePkr}</p>
+      <p>Reward for each eligible completed view: Rs. {plan.rewardPerViewPkr}</p>
+      <p>Today's completed rewards: {plan.claimedToday} / {plan.dailyLimit}</p>
+      <p>Available sponsor reward balance: Rs. {plan.poolAvailablePkr}</p>
+      <p style={{fontSize:13,color:'#666'}}>Rewards vary with eligible sponsor campaigns and the funds available in the sponsor reward pool.</p>
     </section>}
     {session&&<section style={{border:'1px solid #0a7',borderRadius:12,padding:16,marginBottom:20}}>
       <h2>{session.ad.title}</h2>
       {session.ad.image_url&&<img src={session.ad.image_url} alt="" style={{maxWidth:'100%',maxHeight:240,objectFit:'contain'}}/>}
       <p>{session.ad.description}</p>
       {session.ad.destination_url&&<a href={session.ad.destination_url} target="_blank" rel="noopener noreferrer">View sponsor information (optional)</a>}
-      <p>{seconds>0?`Please keep this sponsored promotion open. Claim available in ${seconds}s.`:'Viewing timer complete. You may claim your reward.'}</p>
+      <p>{seconds>0?`Keep this sponsored promotion open. Claim available in ${seconds}s.`:'Viewing timer complete. You may claim your reward.'}</p>
       <button disabled={busy||seconds>0} onClick={claim}>Claim Now</button>
     </section>}
     {plan&&plan.poolEnabled&&!session&&<section>
@@ -76,6 +77,6 @@ export default function RewardsPage() {
         <button disabled={busy||plan.claimedToday>=plan.dailyLimit||plan.poolAvailablePkr<plan.rewardPerViewPkr} onClick={()=>start(ad.id)}>Start viewing</button>
       </article>)}
     </section>}
-    <p style={{fontSize:13,color:'#666'}}>The server checks subscription status, timer completion, daily limits, session expiry and available pool funds when you claim. Displaying a timer in your browser does not itself earn a reward.</p>
+    <p style={{fontSize:13,color:'#666'}}>Your reward is confirmed by EarnPlay's server after the viewing timer, eligibility checks and sponsor-pool balance check are complete.</p>
   </main>;
 }

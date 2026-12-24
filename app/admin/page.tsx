@@ -17,6 +17,10 @@ export default async function AdminHomePage() {
   return <main style={{ maxWidth: 850, margin: '28px auto', padding: 20, fontFamily: 'Arial, sans-serif', color: '#182230' }}>
     <h1>EarnPlay Admin Panel</h1>
     <p>Signed in as {admin.email}. Choose an area to manage.</p>
+    <Link href="/admin/ad-networks" style={linkStyle}>
+      <strong>Third-Party Ad Networks</strong>
+      <p style={{ color: '#667085', marginBottom: 0 }}>Manage AdSense, approved Adsterra script URLs and banner units separately from sponsored rewards.</p>
+    </Link>
     <Link href="/admin/rewards" style={linkStyle}>
       <strong>Sponsored Rewards & Plans</strong>
       <p style={{ color: '#667085', marginBottom: 0 }}>Manage sponsor pools, verified sponsor receipts, plan prices, duration, view limits, sponsored creatives and placements.</p>

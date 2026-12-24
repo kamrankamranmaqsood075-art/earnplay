@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "earnplay-db",
-      "database_id": "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID",
+      "database_id": "e6f2f4c0-29b8-4ea6-8dc0-f60e1ca7dd21",
       "migrations_dir": "db/migrations"
     }
   ]

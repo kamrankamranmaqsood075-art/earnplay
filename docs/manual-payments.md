@@ -5,12 +5,12 @@ All real-money settings remain OFF by default. This branch is not production-rea
 ## Sponsor-funded Daily Ad Rewards
 Daily Ad Rewards are funded only by separately received and admin-verified sponsor revenue. User deposits and subscription payments are not treated as sponsor revenue and cannot fund reward pools. Migration 0006 adds a sponsor-revenue receipt register and a database trigger that increases a reward pool only when a receipt record is inserted. The admin-only endpoint `POST /api/admin/rewards/funding` records the sponsor, unique receipt reference, amount, date received and verifying admin; the admin must independently confirm the funds have actually arrived before calling it.
 
-Reward claims debit the selected pool and credit the wallet ledger with `funding_source='sponsor_ad_revenue'` in the same database transaction. Withdrawal requests reserve only this sponsor-funded reward balance. Deposits and other wallet credits are excluded. When an admin records a completed payout, the debit retains the sponsor-revenue funding source. Manual bank/wallet transfer is recorded only after the admin has independently sent and confirmed it; the endpoint does not send money automatically.
+Reward claims debit the selected pool and credit the wallet ledger with `funding_source='sponsor_ad_revenue'` in the same database transaction. Migration 0009 adds database guards: sponsor credits must match a real reward claim, sponsor debits must match a paid sponsor-funded withdrawal, withdrawals cannot reserve more than the available sponsor-funded balance, and wallet-ledger/sponsor-receipt rows are append-only. Withdrawal requests reserve only this sponsor-funded reward balance. Deposits and other wallet credits are excluded. When an admin records a completed payout, the debit retains the sponsor-revenue funding source. Manual bank/wallet transfer is recorded only after the admin has independently sent and confirmed it; the endpoint does not send money automatically.
 
 User-facing label: **Daily Ad Rewards**. Display concise, accurate conditions: rewards depend on eligible sponsor campaigns and available sponsor-pool funds; per-view amounts and daily limits are shown on the active plan. Do not describe rewards as guaranteed income, interest, investment returns, or a fixed return on a subscription. Plan purchases pay for the stated platform service, not a guaranteed profit.
 
 ## Database
-Apply migrations in order: 0001_core_identity.sql through 0008_reward_plan_duration.sql. Back up D1 and verify the existing schema before applying.
+Apply migrations in order: 0001_core_identity.sql through 0009_sponsor_funding_guards.sql. Back up D1 and verify the existing schema before applying.
 
 ## Admin funding endpoint
 - POST `/api/admin/rewards/funding` with `{poolId,sponsorName,receiptReference,amountPkr,receivedAt,notes?}`.

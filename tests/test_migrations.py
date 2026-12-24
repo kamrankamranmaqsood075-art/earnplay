@@ -95,6 +95,48 @@ class MigrationIntegrationTests(unittest.TestCase):
                    VALUES ('withdraw-1','user-1','jazzcash','User','03000000000',100,'pending','sponsor_ad_revenue')"""
             )
 
+    def test_second_active_session_and_daily_claim_limit_are_rejected(self):
+        self.db.execute("UPDATE reward_pools SET enabled=1, total_funded_pkr=100, remaining_pkr=100 WHERE id='main_sponsor_pool'")
+        self.db.execute("UPDATE reward_plans SET enabled=1 WHERE id='tier_200'")
+        self.db.execute("INSERT INTO sponsored_ads(id,title,enabled) VALUES ('ad-limit','Limit test ad',1)")
+        self.db.execute("INSERT INTO plan_ad_placements(plan_id,ad_id) VALUES ('tier_200','ad-limit')")
+        self.db.execute(
+            """INSERT INTO user_subscriptions
+               (id,user_id,plan_id,status,starts_at,ends_at,activated_by)
+               VALUES ('sub-limit','user-1','tier_200','active',datetime('now','-1 hour'),datetime('now','+20 days'),'admin-1')"""
+        )
+        now = int(__import__("time").time())
+        self.db.execute(
+            """INSERT INTO ad_view_sessions
+               (id,user_id,plan_id,ad_id,pool_id,subscription_id,reward_pkr,started_at,claim_after,expires_at)
+               VALUES ('active-one','user-1','tier_200','ad-limit','main_sponsor_pool','sub-limit',1,?,?,?)""",
+            (now, now + 30, now + 930),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO ad_view_sessions
+                   (id,user_id,plan_id,ad_id,pool_id,subscription_id,reward_pkr,started_at,claim_after,expires_at)
+                   VALUES ('active-two','user-1','tier_200','ad-limit','main_sponsor_pool','sub-limit',1,?,?,?)""",
+                (now + 1, now + 31, now + 931),
+            )
+        self.db.execute(
+            """INSERT INTO ad_reward_claims(id,session_id,user_id,pool_id,amount_pkr,claimed_at)
+               VALUES ('first-limit-claim','active-one','user-1','main_sponsor_pool',1,?)""",
+            (now + 30,),
+        )
+        self.db.execute(
+            """INSERT INTO ad_view_sessions
+               (id,user_id,plan_id,ad_id,pool_id,subscription_id,reward_pkr,started_at,claim_after,expires_at)
+               VALUES ('active-after-claim','user-1','tier_200','ad-limit','main_sponsor_pool','sub-limit',1,?,?,?)""",
+            (now + 31, now + 61, now + 961),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO ad_reward_claims(id,session_id,user_id,pool_id,amount_pkr,claimed_at)
+                   VALUES ('second-limit-claim','active-after-claim','user-1','main_sponsor_pool',1,?)""",
+                (now + 61,),
+            )
+
     def test_wallet_ledger_and_sponsor_receipts_are_append_only(self):
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute(

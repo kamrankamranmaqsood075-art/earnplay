@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getDB } from '@/lib/server/db';
 import { findValidAuthToken } from '@/lib/server/auth-tokens';
-export const runtime='edge';
 export async function GET(req:Request){
   const url=new URL(req.url),token=url.searchParams.get('token')||'';
   const found=await findValidAuthToken(token,'verify_email');

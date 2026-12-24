@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 
 type Ad = { id:string; title:string; description:string; image_url:string; destination_url:string; placement_key:string };
-type Plan = { id:string; name:string; pricePkr:number; dailyAdCount:number; rewardPerViewPkr:number; potentialDailyRewardPkr:number; timerSeconds:number; poolAvailablePkr:number; poolEnabled:boolean; active:boolean };
-type ActivePlan = { id:string; name:string; pricePkr:number; dailyLimit:number; rewardPerViewPkr:number; potentialDailyRewardPkr:number; timerSeconds:number; poolAvailablePkr:number; poolEnabled:boolean; claimedToday:number };
+type Plan = { id:string; name:string; pricePkr:number; dailyAdCount:number; rewardPerViewPkr:number; potentialDailyRewardPkr:number; durationDays:number; timerSeconds:number; poolAvailablePkr:number; poolEnabled:boolean; active:boolean };
+type ActivePlan = { id:string; name:string; pricePkr:number; dailyLimit:number; rewardPerViewPkr:number; potentialDailyRewardPkr:number; durationDays:number; timerSeconds:number; poolAvailablePkr:number; poolEnabled:boolean; claimedToday:number };
 type Session = { sessionId:string; ad:Ad; rewardPkr:number; claimAfter:number; expiresAt:number };
 
 function money(amount:number) {
@@ -76,6 +76,8 @@ export default function RewardsPage() {
           <p><strong>{item.dailyAdCount}</strong> sponsored ad views per day</p>
           <p><strong>{money(item.rewardPerViewPkr)}</strong> potential reward per eligible view</p>
           <p><strong>{money(item.potentialDailyRewardPkr)}</strong> potential daily rewards*</p>
+          <p><strong>{item.durationDays}</strong> day plan</p>
+          <p><strong>{money(item.potentialDailyRewardPkr * item.durationDays)}</strong> potential total rewards over {item.durationDays} days*</p>
           <p style={{fontSize:12,color:'#667085'}}>Sponsor pool: {item.poolEnabled?money(item.poolAvailablePkr)+' available':'currently unavailable'}</p>
           <p style={{fontSize:12,color:'#667085'}}>*Maximum estimate at the listed per-view rate when all daily views qualify; not guaranteed.</p>
         </article>)}
@@ -89,9 +91,11 @@ export default function RewardsPage() {
         <div><strong>{money(plan.pricePkr)}</strong><p>Plan price</p></div>
         <div><strong>{plan.dailyLimit}</strong><p>Daily ad views</p></div>
         <div><strong>{money(plan.potentialDailyRewardPkr)}</strong><p>Potential daily rewards</p></div>
+        <div><strong>{plan.durationDays} days</strong><p>Plan duration</p></div>
+        <div><strong>{money(plan.potentialDailyRewardPkr * plan.durationDays)}</strong><p>Potential total rewards*</p></div>
         <div><strong>{money(plan.poolAvailablePkr)}</strong><p>Available sponsor pool</p></div>
       </div>
-      <p style={{fontSize:13,color:'#667085'}}>Daily rewards depend on eligible sponsored ads, completed view requirements and available sponsor funding.</p>
+      <p style={{fontSize:13,color:'#667085'}}>Daily rewards depend on eligible sponsored ads, completed view requirements and available sponsor funding. The total is a maximum estimate, not a guaranteed amount.</p>
       <p>Today's completed rewards: {plan.claimedToday} / {plan.dailyLimit}</p>
     </section>}
 

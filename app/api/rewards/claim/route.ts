@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { currentUser } from '@/lib/server/auth';
 import { getDB } from '@/lib/server/db';
+import { pakistanDayStartUnix } from '@/lib/server/time';
 import { rateLimit, rejectCrossOrigin } from '@/lib/server/request-security';
 export const runtime = 'edge';
 
@@ -27,8 +28,7 @@ export async function POST(req: Request) {
   if(!session.plan_enabled||!session.pool_enabled)return NextResponse.json({error:'Daily Ad Rewards are currently unavailable.'},{status:403});
   if(now<session.claim_after)return NextResponse.json({error:'Viewing timer has not finished yet.'},{status:409});
   if(now>session.expires_at)return NextResponse.json({error:'Viewing session expired. Start a new one.'},{status:410});
-  const dayStart=new Date();dayStart.setHours(0,0,0,0);
-  const start=Math.floor(dayStart.getTime()/1000);
+  const start = pakistanDayStartUnix();
   const count=await db.prepare('SELECT COUNT(*) AS total FROM ad_reward_claims WHERE user_id=? AND claimed_at>=?')
     .bind(user.id,start).first<any>();
   if((count?.total??0)>=session.daily_view_limit)return NextResponse.json({error:'Daily reward limit reached.'},{status:409});

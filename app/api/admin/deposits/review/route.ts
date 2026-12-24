@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/server/auth';
 import { getDB } from '@/lib/server/db';
 import { rateLimit, rejectCrossOrigin } from '@/lib/server/request-security';
-export const runtime = 'edge';
 export async function POST(req: Request) {
   const originError=rejectCrossOrigin(req); if(originError)return originError;
   const admin=await requireAdmin(); if(!admin)return NextResponse.json({error:'Admin access required.'},{status:403});

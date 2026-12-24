@@ -10,7 +10,7 @@ Reward claims debit the selected pool and credit the wallet ledger with `funding
 User-facing label: **Daily Ad Rewards**. Display concise, accurate conditions: rewards depend on eligible sponsor campaigns and available sponsor-pool funds; per-view amounts and daily limits are shown on the active plan. Do not describe rewards as guaranteed income, interest, investment returns, or a fixed return on a subscription. Plan purchases pay for the stated platform service, not a guaranteed profit.
 
 ## Database
-Apply migrations in order: 0001_core_identity.sql through 0009_sponsor_funding_guards.sql. Back up D1 and verify the existing schema before applying.
+Apply migrations in order: 0001_core_identity.sql through 0010_reward_session_guards.sql. Back up D1 and verify the existing schema before applying.
 
 ## Admin funding endpoint
 - POST `/api/admin/rewards/funding` with `{poolId,sponsorName,receiptReference,amountPkr,receivedAt,notes?}`.

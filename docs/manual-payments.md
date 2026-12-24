@@ -1,6 +1,12 @@
-# Manual payment transfer foundation (EarnPlay)
+# EarnPlay manual transfer foundation
 
-This branch adds the database foundation for manual JazzCash, Easypaisa and bank-IBAN transfers. It does **not** claim to be a complete, deployable payment feature: the current repository has no `app/` routes/pages, no user-registration schema/migration, and no admin UI. The migration references the existing authentication model's `users(id)` table, which must be confirmed/created by the full application migration before deployment.
+This branch contains a database foundation for manually reviewed deposits and withdrawals. Supported transfer labels are JazzCash, Easypaisa, SadaPay, UPaisa and bank IBAN. It is **not yet a complete payment feature**: this repository currently has no `app/` pages/routes, no complete base user migration, and no admin interface.
+
+## Account-use and compliance warning
+
+Calling a transfer "peer-to-peer", keeping it manual, using small amounts, or paying withdrawals from a different personal account does not by itself establish that the activity is permitted. SBP's AML/CFT framework generally restricts personal accounts being used for business purposes, with a limited exception for certain proprietorships, small businesses and professions where the bank is satisfied with the customer's KYC profile, purpose and expected turnover. The account provider's own terms and approval still matter.
+
+Before accepting customer funds, obtain written confirmation from each relevant bank/wallet provider that the described EarnPlay activity and account type are permitted. Do not split transactions, rotate personal accounts, or use different accounts to avoid limits, review or reporting. If a provider requires a business/merchant account, use that route. This project does not determine whether EarnPlay's game/reward model is legally permitted.
 
 ## Safety defaults
 
@@ -8,29 +14,33 @@ All controls default OFF:
 - `payment_settings.manual_payments_enabled = 0`
 - `deposits_enabled = 0`
 - `withdrawals_enabled = 0`
-- every `payment_methods.enabled = 0`
+- every receiving method and payout source defaults disabled
 
-Do not turn these on until the operator has written confirmation from the relevant bank/wallet provider that the intended collection and payout activity is permitted for the account type, and has completed legal/compliance review. Personal consumer wallet terms and transaction limits apply. A screenshot or user-entered transaction ID is not proof of payment: an admin must independently confirm the incoming transfer in the official provider/bank account statement before approving. Never collect MPIN, OTP, passwords, or card details.
+Never enable real-money flows until provider permission and legal/compliance checks are complete. A screenshot or user-entered transaction ID is not proof of payment: an admin must independently confirm the incoming transfer in the official provider/bank account before approving. Never collect MPIN, OTP, passwords, card details or banking login credentials.
+
+## What the schema supports
+
+- `payment_methods`: admin-managed receiving destinations for deposits (JazzCash, Easypaisa, SadaPay, UPaisa or bank IBAN).
+- `deposit_requests`: user-submitted deposit claims awaiting admin verification.
+- `payout_accounts`: admin-managed outgoing accounts; the admin can choose the actual permitted source account for each manual payout.
+- `withdrawal_requests`: user payout requests and admin review/payment references.
+- `wallet_ledger`: append-only accounting entries with a uniqueness constraint against duplicate request postings.
+
+The schema does not move money, verify bank transfers, reserve balances, or authenticate admin actions by itself.
 
 ## Migration
 
-Apply `db/migrations/0002_manual_payments.sql` only after the base users migration exists. For Cloudflare D1:
-
-```sh
-npx wrangler d1 migrations apply earnplay-db --remote
-```
-
-Check the D1 database name/ID and backup before applying. Do not run against production until the base schema and foreign keys have been checked.
+Apply `db/migrations/0002_manual_payments.sql` only after the base `users(id)` table and earlier migrations are present. Verify the D1 database name/ID and take a backup before applying. Do not apply to production until the base schema and foreign keys have been checked.
 
 ## Intended workflow (not yet wired to UI/API)
 
-1. Admin configures a permitted receiving account in `payment_methods`; it remains disabled until explicitly approved.
-2. User submits amount, method and transaction reference. Store proof only in private object storage; never trust a public arbitrary URL.
-3. Admin checks the actual account transaction independently, then approves/rejects.
-4. Approved deposits create exactly one ledger credit in an atomic server-side operation.
-5. Withdrawal requests reserve funds against the available balance. Admin approves, manually pays from the permitted account, records a bank/provider reference, then marks paid and creates exactly one ledger debit.
-6. Admin actions require a server-verified admin session, CSRF/origin protection, audit logging, idempotency and rate limits.
+1. Admin configures a receiving account in `payment_methods`; it stays disabled until provider permission is confirmed.
+2. User submits amount, method and transfer reference. Proof, if collected, must be stored in private object storage, not an arbitrary public URL.
+3. Admin independently checks the official incoming account statement and approves or rejects the request.
+4. An approved deposit creates exactly one ledger credit in an atomic server-side operation.
+5. Withdrawal requests reserve funds against the available balance. Admin chooses an enabled, permitted source in `payout_accounts`, manually sends the transfer, records its provider reference, and marks the request paid.
+6. Admin actions require server-verified admin sessions, CSRF/origin protection, audit logging, idempotency, rate limits and atomic balance handling.
 
-## Important scope limitation
+## Scope limitation
 
-This is a schema-only foundation. The current repo lacks the Next.js app directory and complete user/admin schema, so deposit/withdrawal forms, authenticated route handlers, secure proof upload, balance reservation, review UI and tests must be implemented after the full app/base schema is added. Do not represent the website as accepting real money yet.
+This is a schema and documentation foundation only. User deposit/withdrawal forms, authenticated API routes, secure proof upload, balance reservation, admin review UI, payout-account selection, audit logging and tests still need to be implemented. Do not represent the site as accepting real money yet.

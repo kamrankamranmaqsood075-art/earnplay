@@ -2,14 +2,15 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 type Unit={id:string;provider:string;name:string;placement_key:string;script_url:string;publisher_id:string;ad_slot:string;image_url:string;destination_url:string;enabled:number};
+type ApiResponse={units?:Unit[];error?:string;ok?:boolean};
 const input={display:'block',width:'100%',padding:10,border:'1px solid #d0d5dd',borderRadius:8,margin:'5px 0 12px'} as const;
 const button={padding:'9px 13px',border:0,borderRadius:8,background:'#175cd3',color:'#fff',marginRight:8} as const;
 const blank={id:'',provider:'banner',name:'',placementKey:'site-sidebar',scriptUrl:'',publisherId:'',adSlot:'',imageUrl:'',destinationUrl:''};
 export default function NetworkAdsPage(){
  const [units,setUnits]=useState<Unit[]>([]),[form,setForm]=useState(blank),[error,setError]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
- async function load(){const r=await fetch('/api/admin/ad-networks',{cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not load ad units.');setUnits(d.units||[]);}
+ async function load(){const r=await fetch('/api/admin/ad-networks',{cache:'no-store'});const d=await r.json() as ApiResponse;if(!r.ok)throw new Error(d.error||'Could not load ad units.');setUnits(d.units||[]);}
  useEffect(()=>{load().catch(e=>setError(e.message));},[]);
- async function act(payload:Record<string,unknown>){setBusy(true);setError('');setMessage('');try{const r=await fetch('/api/admin/ad-networks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw new Error(d.error||'Action failed.');setMessage('Saved.');await load();}catch(e){setError(e instanceof Error?e.message:'Action failed.');}finally{setBusy(false);}}
+ async function act(payload:Record<string,unknown>){setBusy(true);setError('');setMessage('');try{const r=await fetch('/api/admin/ad-networks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json() as ApiResponse;if(!r.ok)throw new Error(d.error||'Action failed.');setMessage('Saved.');await load();}catch(e){setError(e instanceof Error?e.message:'Action failed.');}finally{setBusy(false);}}
  function save(e:FormEvent){e.preventDefault();act({action:'save',...form});}
  return <main style={{maxWidth:900,margin:'24px auto',padding:16,fontFamily:'Arial,sans-serif',color:'#182230'}}>
  <h1>Ad Network Manager</h1>

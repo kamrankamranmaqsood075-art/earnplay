@@ -3,8 +3,6 @@ import { requireAdmin } from '@/lib/server/auth';
 import { getDB } from '@/lib/server/db';
 import { rateLimit, rejectCrossOrigin } from '@/lib/server/request-security';
 
-export const runtime = 'edge';
-
 const idPattern = /^[a-zA-Z0-9_-]{3,80}$/;
 const text = (v: unknown, max = 160) => typeof v === 'string' ? v.trim().slice(0, max) : '';
 

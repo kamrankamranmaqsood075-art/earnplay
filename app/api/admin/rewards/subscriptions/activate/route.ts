@@ -13,9 +13,7 @@ export async function POST(req: Request) {
   let body:any;try{body=await req.json();}catch{return NextResponse.json({error:'Invalid request.'},{status:400});}
   const userId=typeof body.userId==='string'?body.userId:'';
   const planId=typeof body.planId==='string'?body.planId:'';
-  const requestedEnd=typeof body.endsAt==='string'?body.endsAt:null;
   if(!userId||!planId)return NextResponse.json({error:'User and plan are required.'},{status:400});
-  if(requestedEnd && (!Number.isFinite(Date.parse(requestedEnd)) || Date.parse(requestedEnd)<=Date.now()))return NextResponse.json({error:'A valid future end date is required.'},{status:400});
   const db=await getDB();
   const [user,plan]=await Promise.all([
     db.prepare("SELECT id FROM users WHERE id=? AND status='active' AND email_verified_at IS NOT NULL").bind(userId).first(),

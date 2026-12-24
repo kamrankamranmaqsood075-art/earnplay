@@ -16,7 +16,7 @@ INSERT OR IGNORE INTO payment_settings(id) VALUES (1);
 
 CREATE TABLE IF NOT EXISTS payment_methods (
   id TEXT PRIMARY KEY,
-  method_type TEXT NOT NULL CHECK (method_type IN ('jazzcash','easypaisa','bank_iban')),
+  method_type TEXT NOT NULL CHECK (method_type IN ('jazzcash','easypaisa','sadapay','upaisa','bank_iban')),
   display_name TEXT NOT NULL,
   account_title TEXT NOT NULL DEFAULT '',
   account_identifier TEXT NOT NULL DEFAULT '',
@@ -46,7 +46,7 @@ CREATE INDEX IF NOT EXISTS deposit_requests_status_created ON deposit_requests(s
 CREATE TABLE IF NOT EXISTS withdrawal_requests (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id),
-  method_type TEXT NOT NULL CHECK (method_type IN ('jazzcash','easypaisa','bank_iban')),
+  method_type TEXT NOT NULL CHECK (method_type IN ('jazzcash','easypaisa','sadapay','upaisa','bank_iban')),
   beneficiary_title TEXT NOT NULL,
   beneficiary_identifier TEXT NOT NULL,
   amount_pkr INTEGER NOT NULL CHECK (amount_pkr > 0),
@@ -60,6 +60,20 @@ CREATE TABLE IF NOT EXISTS withdrawal_requests (
 );
 CREATE INDEX IF NOT EXISTS withdrawal_requests_user_created ON withdrawal_requests(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS withdrawal_requests_status_created ON withdrawal_requests(status, created_at DESC);
+
+
+-- Admin-managed payout source accounts. These are outbound-only choices; the admin
+-- records which permitted account actually funded each manual withdrawal.
+CREATE TABLE IF NOT EXISTS payout_accounts (
+  id TEXT PRIMARY KEY,
+  method_type TEXT NOT NULL CHECK (method_type IN ('jazzcash','easypaisa','sadapay','upaisa','bank_iban')),
+  display_name TEXT NOT NULL,
+  account_title TEXT NOT NULL,
+  account_identifier TEXT NOT NULL,
+  enabled INTEGER NOT NULL DEFAULT 0 CHECK (enabled IN (0,1)),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 
 -- Append-only accounting record. A request may be credited/debited at most once.
 CREATE TABLE IF NOT EXISTS wallet_ledger (

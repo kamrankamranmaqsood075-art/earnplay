@@ -1,7 +1,5 @@
 import { NextResponse } from 'next/server';
 import { getDB } from '@/lib/server/db';
-export const runtime='edge';
-
 // Public configuration only. Raw scripts are never returned to the browser.
 export async function GET(req:Request){
  const placement=new URL(req.url).searchParams.get('placement')||'';

@@ -160,5 +160,24 @@ class MigrationIntegrationTests(unittest.TestCase):
             self.db.execute("UPDATE sponsor_revenue_funding SET amount_pkr=200 WHERE id='receipt-2'")
 
 
+    def test_network_ad_units_are_separate_and_disabled_by_default(self):
+        self.db.execute(
+            """INSERT INTO network_ad_units
+               (id,provider,name,placement_key,image_url,destination_url)
+               VALUES ('banner-01','banner','Sidebar banner','site-sidebar',
+                       'https://cdn.example.test/banner.png','https://sponsor.example.test')"""
+        )
+        row = self.db.execute(
+            "SELECT provider,enabled FROM network_ad_units WHERE id='banner-01'"
+        ).fetchone()
+        self.assertEqual(tuple(row), ("banner", 0))
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO network_ad_units
+                   (id,provider,name,placement_key,script_url,publisher_id,ad_slot)
+                   VALUES ('bad-inline','adsense','Unsafe','site-top','javascript:alert(1)','ca-pub-1234567890123456','123')"""
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

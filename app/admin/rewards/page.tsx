@@ -21,7 +21,7 @@ export default function AdminRewardsPage(){
 
   async function load(){
     const res=await fetch('/api/admin/rewards/manage',{cache:'no-store'});
-    const data=await res.json();
+    const data=await res.json() as any;
     if(!res.ok)throw new Error(data.error||'Could not load admin settings.');
     setPools(data.pools||[]);setPlans(data.plans||[]);setAds(data.ads||[]);setPlacements(data.placements||[]);
     if(!plan.rewardPoolId && data.pools?.[0])setPlan(p=>({...p,rewardPoolId:data.pools[0].id}));
@@ -32,7 +32,7 @@ export default function AdminRewardsPage(){
     e.preventDefault();setBusy(true);setError('');setMessage('');
     try{
       const res=await fetch('/api/admin/rewards/funding',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...funding,amountPkr:Number(funding.amountPkr),receivedAt:new Date(funding.receivedAt+'T12:00:00Z').toISOString()})});
-      const data=await res.json();if(!res.ok)throw new Error(data.error||'Could not record sponsor funding.');
+      const data=await res.json() as any;if(!res.ok)throw new Error(data.error||'Could not record sponsor funding.');
       setMessage('Verified sponsor funding recorded.');setFunding(f=>({...f,receiptReference:'',amountPkr:'',notes:''}));await load();
     }catch(e){setError(e instanceof Error?e.message:'Could not record sponsor funding.');}
     finally{setBusy(false);}
@@ -42,7 +42,7 @@ export default function AdminRewardsPage(){
     setBusy(true);setError('');setMessage('');
     try{
       const res=await fetch('/api/admin/rewards/manage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-      const data=await res.json();if(!res.ok)throw new Error(data.error||'Action failed.');
+      const data=await res.json() as any;if(!res.ok)throw new Error(data.error||'Action failed.');
       setMessage('Saved successfully.');await load();
     }catch(e){setError(e instanceof Error?e.message:'Action failed.');}
     finally{setBusy(false);}

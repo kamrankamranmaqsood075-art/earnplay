@@ -26,15 +26,17 @@ export async function POST(req: Request) {
   if(!settings||!settings.manual_payments_enabled||!settings.withdrawals_enabled) return NextResponse.json({error:'Withdrawals are currently unavailable.'},{status:403});
   if(amount<settings.min_withdrawal_pkr||amount>settings.max_withdrawal_pkr) return NextResponse.json({error:'Amount is outside the allowed limits.'},{status:400});
   const id=crypto.randomUUID();
-  // Conditional INSERT reserves funds logically: pending/approved requests are deducted
-  // from available balance in the same SQL statement, preventing concurrent overdraws.
+  // Withdrawals reserve only sponsor-revenue-funded reward credits. Deposits and other
+  // wallet adjustments are deliberately excluded from this payout-eligible balance.
   const result=await db.prepare(`INSERT INTO withdrawal_requests
-    (id,user_id,method_type,beneficiary_title,beneficiary_identifier,amount_pkr,status)
-    SELECT ?,?,?,?,?,?,'pending'
+    (id,user_id,method_type,beneficiary_title,beneficiary_identifier,amount_pkr,status,funding_source)
+    SELECT ?,?,?,?,?,?,'pending','sponsor_ad_revenue'
     WHERE ? <= (
-      COALESCE((SELECT SUM(CASE WHEN direction='credit' THEN amount_pkr ELSE -amount_pkr END) FROM wallet_ledger WHERE user_id=?),0)
-      - COALESCE((SELECT SUM(amount_pkr) FROM withdrawal_requests WHERE user_id=? AND status IN ('pending','approved')),0)
+      COALESCE((SELECT SUM(CASE WHEN direction='credit' THEN amount_pkr ELSE -amount_pkr END)
+        FROM wallet_ledger WHERE user_id=? AND funding_source='sponsor_ad_revenue'),0)
+      - COALESCE((SELECT SUM(amount_pkr) FROM withdrawal_requests
+        WHERE user_id=? AND funding_source='sponsor_ad_revenue' AND status IN ('pending','approved')),0)
     )`).bind(id,user.id,method,title,identifier,amount,amount,user.id,user.id).run();
-  if(!result.meta?.changes) return NextResponse.json({error:'Insufficient available wallet balance.'},{status:409});
-  return NextResponse.json({ok:true,id,status:'pending',message:'Withdrawal request submitted. Funds are reserved pending review; no transfer has been sent.'},{status:201});
+  if(!result.meta?.changes) return NextResponse.json({error:'Insufficient sponsor-funded reward balance available for withdrawal.'},{status:409});
+  return NextResponse.json({ok:true,id,status:'pending',message:'Your Daily Ad Rewards withdrawal request has been submitted for review.'},{status:201});
 }

@@ -14,8 +14,8 @@ export async function POST(req:Request){
  const db=await getDB(),stamp=`${new Date().toISOString()}:${crypto.randomUUID()}`,hash=await hashPassword(password),updatedAt=new Date().toISOString();
  const results=await db.batch([
   db.prepare('UPDATE auth_email_tokens SET used_at=? WHERE id=? AND used_at IS NULL AND expires_at>?').bind(stamp,found.token_id,Math.floor(Date.now()/1000)),
-  db.prepare('UPDATE users SET password_hash=?,updated_at=? WHERE id=? AND EXISTS(SELECT 1 FROM auth_email_tokens WHERE id=? AND used_at=?)').bind(hash,updatedAt,found.user_id,found.token_id,stamp)
+  db.prepare('UPDATE users SET password_hash=?,session_version=session_version+1,updated_at=? WHERE id=? AND EXISTS(SELECT 1 FROM auth_email_tokens WHERE id=? AND used_at=?)').bind(hash,updatedAt,found.user_id,found.token_id,stamp)
  ]);
  if(!results[0]?.meta?.changes||!results[1]?.meta?.changes)return NextResponse.json({error:'Reset link is invalid, expired or already used.'},{status:409});
- return NextResponse.json({ok:true,message:'Password updated. Please log in again.'});
+ return NextResponse.json({ok:true,message:'Password updated. All existing sessions have been signed out; please log in again.'});
 }

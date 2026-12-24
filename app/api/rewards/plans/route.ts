@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
 import { currentUser } from '@/lib/server/auth';
 import { getDB } from '@/lib/server/db';
-export const runtime = 'edge';
-
 export async function GET() {
   const user=await currentUser();
   if(!user)return NextResponse.json({error:'Sign in required.'},{status:401});

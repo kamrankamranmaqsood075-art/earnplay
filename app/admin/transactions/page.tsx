@@ -63,13 +63,13 @@ export default function AdminTransactionsPage(){
    <h2>Pending sponsor-funded withdrawals</h2>{withdrawals.length===0&&<p>No pending withdrawals.</p>}
    {withdrawals.map(x=><article key={x.id} style={{borderTop:'1px solid #eaecf0',padding:12}}><strong>{x.email}</strong> · {money(x.amount_pkr)} · {x.method_type} · {x.beneficiary_title} · {x.beneficiary_identifier}<br/><small>{x.status} · {x.created_at}</small><br/>
     {x.status==='pending'&&<><button disabled={busy} style={btn} onClick={()=>post('/api/admin/withdrawals/review',{id:x.id,action:'approve',note:'Approved for manual payout'})}>Approve</button><button disabled={busy} style={{...btn,background:'#b42318'}} onClick={()=>post('/api/admin/withdrawals/review',{id:x.id,action:'reject',note:'Rejected by admin'})}>Reject</button></>}
-    {x.status==='approved'&&<PayoutComplete id={x.id} payouts={payouts} busy={busy} onPay={(payoutAccountId,payoutReference)=>post('/api/admin/withdrawals/paid',{id:x.id,payoutAccountId,payoutReference})}/>}
+    {x.status==='approved'&&<PayoutComplete payouts={payouts} busy={busy} onPay={(payoutAccountId,payoutReference)=>post('/api/admin/withdrawals/paid',{id:x.id,payoutAccountId,payoutReference})}/>}
    </article>)}
   </section>
  </main>;
 }
 
-function PayoutComplete({id,payouts,busy,onPay}:{id:string;payouts:Account[];busy:boolean;onPay:(accountId:string,reference:string)=>void}){
+function PayoutComplete({payouts,busy,onPay}:{payouts:Account[];busy:boolean;onPay:(accountId:string,reference:string)=>void}){
  const [account,setAccount]=useState(''),[reference,setReference]=useState('');
  return <div style={{marginTop:8}}><select style={style} value={account} onChange={e=>setAccount(e.target.value)}><option value="">Select payout account</option>{payouts.filter(x=>x.enabled).map(x=><option key={x.id} value={x.id}>{x.display_name}</option>)}</select><input style={style} value={reference} onChange={e=>setReference(e.target.value)} placeholder="Actual transfer reference"/><button disabled={busy||!account||!reference.trim()} style={btn} onClick={()=>onPay(account,reference)}>Record payout as sent</button></div>;
 }

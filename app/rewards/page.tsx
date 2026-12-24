@@ -26,7 +26,7 @@ export default function RewardsPage() {
       fetch('/api/rewards/plans',{cache:'no-store'}),
       fetch('/api/rewards/ads',{cache:'no-store'})
     ]);
-    const plansData=await plansRes.json(),adsData=await adsRes.json();
+    const plansData=await plansRes.json() as any,adsData=await adsRes.json() as any;
     if(!plansRes.ok)throw new Error(plansData.error||'Could not load plans.');
     if(!adsRes.ok)throw new Error(adsData.error||'Could not load rewards.');
     setPlans(plansData.plans||[]);setPlan(adsData.activePlan);setAds(adsData.ads||[]);
@@ -42,7 +42,7 @@ export default function RewardsPage() {
     setBusy(true);setError('');setMessage('');
     try {
       const res=await fetch('/api/rewards/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adId})});
-      const data=await res.json();if(!res.ok)throw new Error(data.error||'Could not start viewing session.');
+      const data=await res.json() as any;if(!res.ok)throw new Error(data.error||'Could not start viewing session.');
       setSession(data);setSeconds(data.timerSeconds);
     } catch(e:any){setError(e.message||'Could not start.');}
     finally{setBusy(false);}
@@ -51,7 +51,7 @@ export default function RewardsPage() {
     if(!session)return;setBusy(true);setError('');setMessage('');
     try {
       const res=await fetch('/api/rewards/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:session.sessionId})});
-      const data=await res.json();if(!res.ok)throw new Error(data.error||'Claim failed.');
+      const data=await res.json() as any;if(!res.ok)throw new Error(data.error||'Claim failed.');
       setMessage(`${money(data.amountPkr)} added to your Daily Ad Rewards balance.`);setSession(null);await load();
     } catch(e:any){setError(e.message||'Claim failed.');}
     finally{setBusy(false);}

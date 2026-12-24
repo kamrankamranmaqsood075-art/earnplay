@@ -17,14 +17,14 @@ export async function POST(req: Request) {
       p.daily_view_limit,p.enabled AS plan_enabled,rp.enabled AS pool_enabled
     FROM ad_view_sessions s JOIN reward_plans p ON p.id=s.plan_id
     JOIN reward_pools rp ON rp.id=s.pool_id
-    JOIN user_subscriptions us ON us.user_id=s.user_id AND us.plan_id=s.plan_id
-      AND us.status='active' AND us.starts_at<=CURRENT_TIMESTAMP
+    JOIN user_subscriptions us ON us.id=s.subscription_id AND us.user_id=s.user_id
+      AND us.plan_id=s.plan_id AND us.status='active' AND us.starts_at<=CURRENT_TIMESTAMP
       AND (us.ends_at IS NULL OR us.ends_at>CURRENT_TIMESTAMP)
     WHERE s.id=? AND s.user_id=? LIMIT 1
   `).bind(sessionId,user.id).first<any>();
   if(!session)return NextResponse.json({error:'Viewing session or active subscription not found.'},{status:404});
   if(session.status!=='started')return NextResponse.json({error:'This session has already been used or expired.'},{status:409});
-  if(!session.plan_enabled||!session.pool_enabled)return NextResponse.json({error:'Rewards are currently disabled.'},{status:403});
+  if(!session.plan_enabled||!session.pool_enabled)return NextResponse.json({error:'Daily Ad Rewards are currently unavailable.'},{status:403});
   if(now<session.claim_after)return NextResponse.json({error:'Viewing timer has not finished yet.'},{status:409});
   if(now>session.expires_at)return NextResponse.json({error:'Viewing session expired. Start a new one.'},{status:410});
   const dayStart=new Date();dayStart.setHours(0,0,0,0);
@@ -37,8 +37,10 @@ export async function POST(req: Request) {
     await db.prepare(`
       INSERT INTO ad_reward_claims(id,session_id,user_id,pool_id,amount_pkr,claimed_at)
       SELECT ?,s.id,s.user_id,s.pool_id,s.reward_pkr,?
-      FROM ad_view_sessions s
+      FROM ad_view_sessions s JOIN user_subscriptions us ON us.id=s.subscription_id
       WHERE s.id=? AND s.user_id=? AND s.status='started'
+        AND us.status='active' AND us.starts_at<=CURRENT_TIMESTAMP
+        AND (us.ends_at IS NULL OR us.ends_at>CURRENT_TIMESTAMP)
         AND s.claim_after<=? AND s.expires_at>=?
         AND (SELECT COUNT(*) FROM ad_reward_claims c WHERE c.user_id=s.user_id AND c.claimed_at>=?)<
           (SELECT daily_view_limit FROM reward_plans WHERE id=s.plan_id)
@@ -48,5 +50,5 @@ export async function POST(req: Request) {
   }
   const credited=await db.prepare('SELECT id FROM ad_reward_claims WHERE id=? AND user_id=?').bind(claimId,user.id).first();
   if(!credited)return NextResponse.json({error:'Could not claim reward. Refresh and try again.'},{status:409});
-  return NextResponse.json({ok:true,amountPkr:session.reward_pkr,message:'Reward credited to your wallet.'});
+  return NextResponse.json({ok:true,amountPkr:session.reward_pkr,message:'Daily Ad Reward credited to your wallet.'});
 }

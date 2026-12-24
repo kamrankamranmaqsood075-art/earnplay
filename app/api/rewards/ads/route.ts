@@ -9,8 +9,8 @@ export async function GET() {
   const db = await getDB();
   const subscription = await db.prepare(`
     SELECT s.id AS subscription_id, p.id AS plan_id, p.name AS plan_name,
-      p.daily_view_limit, p.reward_per_view_pkr, p.timer_seconds, p.reward_pool_id,
-      rp.remaining_pkr, rp.enabled AS pool_enabled
+      p.price_pkr,p.daily_view_limit,p.reward_per_view_pkr,p.timer_seconds,p.reward_pool_id,
+      rp.remaining_pkr,rp.enabled AS pool_enabled
     FROM user_subscriptions s
     JOIN reward_plans p ON p.id=s.plan_id AND p.enabled=1
     JOIN reward_pools rp ON rp.id=p.reward_pool_id
@@ -20,7 +20,6 @@ export async function GET() {
     ORDER BY s.created_at DESC LIMIT 1
   `).bind(user.id).first<any>();
   if (!subscription) return NextResponse.json({ activePlan: null, ads: [] });
-  const today = Math.floor(Date.now() / 1000);
   const dayStart = new Date(); dayStart.setHours(0,0,0,0);
   const start = Math.floor(dayStart.getTime()/1000);
   const count = await db.prepare("SELECT COUNT(*) AS total FROM ad_reward_claims WHERE user_id=? AND claimed_at>=?")
@@ -35,7 +34,9 @@ export async function GET() {
   `).bind(subscription.plan_id).all();
   return NextResponse.json({
     activePlan: { id: subscription.plan_id, name: subscription.plan_name,
-      dailyLimit: subscription.daily_view_limit, rewardPerViewPkr: subscription.reward_per_view_pkr,
+      pricePkr:subscription.price_pkr,dailyLimit: subscription.daily_view_limit,
+      rewardPerViewPkr: subscription.reward_per_view_pkr,
+      potentialDailyRewardPkr:subscription.daily_view_limit*subscription.reward_per_view_pkr,
       timerSeconds: subscription.timer_seconds, poolAvailablePkr: subscription.remaining_pkr,
       poolEnabled: !!subscription.pool_enabled, claimedToday: count?.total ?? 0 },
     ads: ads.results || []

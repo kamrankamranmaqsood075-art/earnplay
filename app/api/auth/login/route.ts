@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { getDB } from '@/lib/server/db';
 import { setSession, verifyPassword } from '@/lib/server/auth';
 import { rateLimit, rejectCrossOrigin } from '@/lib/server/request-security';
-export const runtime='edge';
 export async function POST(req:Request){
  const originError=rejectCrossOrigin(req);if(originError)return originError;
  let body:any;try{body=await req.json()}catch{return NextResponse.json({error:'Invalid request.'},{status:400})}

@@ -22,7 +22,7 @@ export async function POST(req: Request) {
     ORDER BY s.created_at DESC LIMIT 1
   `).bind(user.id).first<any>();
   if(!sub) return NextResponse.json({error:'An active eligible plan is required.'},{status:403});
-  if(!sub.pool_enabled || sub.remaining_pkr<sub.reward_per_view_pkr) return NextResponse.json({error:'This plan reward pool is currently unavailable.'},{status:409});
+  if(!sub.pool_enabled || sub.remaining_pkr<sub.reward_per_view_pkr) return NextResponse.json({error:'Daily Ad Rewards are temporarily unavailable.'},{status:409});
   const ad=await db.prepare(`
     SELECT a.id FROM sponsored_ads a JOIN plan_ad_placements pa ON pa.ad_id=a.id
     WHERE a.id=? AND pa.plan_id=? AND a.enabled=1
@@ -38,10 +38,9 @@ export async function POST(req: Request) {
   if(active) return NextResponse.json({error:'Finish or let your current viewing session expire first.'},{status:409});
   const id=crypto.randomUUID(), claimAfter=now+sub.timer_seconds, expires=claimAfter+900;
   await db.prepare(`
-    INSERT INTO ad_view_sessions(id,user_id,plan_id,ad_id,pool_id,reward_pkr,started_at,claim_after,expires_at)
-    VALUES(?,?,?,?,?,?,?,?,?)
-  `).bind(id,user.id,sub.plan_id,adId,sub.reward_pool_id,sub.reward_per_view_pkr,now,claimAfter,expires).run();
+    INSERT INTO ad_view_sessions(id,user_id,plan_id,ad_id,pool_id,subscription_id,reward_pkr,started_at,claim_after,expires_at)
+    VALUES(?,?,?,?,?,?,?,?,?,?)
+  `).bind(id,user.id,sub.plan_id,adId,sub.reward_pool_id,sub.subscription_id,sub.reward_per_view_pkr,now,claimAfter,expires).run();
   const details=await db.prepare('SELECT id,title,description,image_url,destination_url,placement_key FROM sponsored_ads WHERE id=?').bind(adId).first();
-  return NextResponse.json({sessionId:id,ad:details,rewardPkr:sub.reward_per_view_pkr,
-    claimAfter,expiresAt:expires,timerSeconds:sub.timer_seconds});
+  return NextResponse.json({sessionId:id,ad:details,rewardPkr:sub.reward_per_view_pkr,claimAfter,expiresAt:expires,timerSeconds:sub.timer_seconds});
 }

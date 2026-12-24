@@ -44,3 +44,17 @@ Apply `db/migrations/0002_manual_payments.sql` only after the base `users(id)` t
 ## Scope limitation
 
 This is a schema and documentation foundation only. User deposit/withdrawal forms, authenticated API routes, secure proof upload, balance reservation, admin review UI, payout-account selection, audit logging and tests still need to be implemented. Do not represent the site as accepting real money yet.
+
+## Authentication and transaction API implementation (branch work)
+
+The current branch now adds:
+- `POST /api/auth/signup`: public user registration; assigns the `user` role server-side, hashes passwords with the existing PBKDF2 helper, rate-limits attempts and starts a signed HttpOnly session.
+- `POST /api/auth/login`: verifies the password hash, checks that the account is active, rate-limits attempts and starts a session.
+- `POST /api/auth/logout`: clears the session.
+- `POST /api/wallet/deposits` and `GET /api/wallet/deposits`: authenticated deposit claims and request history. A claim remains pending and does not credit the wallet.
+- `POST /api/wallet/withdrawals` and `GET /api/wallet/withdrawals`: authenticated withdrawal requests and history. The request is accepted only if the global switches are enabled and the available ledger balance covers it; pending/approved requests are deducted from available balance in the conditional insert.
+- `0003_payment_reference_guard.sql`: prevents reusing a transaction reference for the same receiving method.
+
+Signup and login pages are at `/signup` and `/login`. This is an initial authentication/API layer, not a complete launch-ready payment service. Email verification, password reset, admin transaction review UI/API, payout execution/mark-paid API, secure private proof upload, comprehensive audit trail and automated integration tests remain outstanding. The deposit API currently accepts a transfer reference and optional sender-account hint; it does not accept proof uploads.
+
+**Do not enable payment switches yet.** The endpoints deliberately reject deposit/withdrawal submissions while the settings are OFF. Do not apply migrations to production until a complete migration review, D1 backup, base schema verification and provider/legal checks are complete.

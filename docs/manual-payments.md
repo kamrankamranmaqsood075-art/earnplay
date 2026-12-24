@@ -10,7 +10,7 @@ Reward claims debit the selected pool and credit the wallet ledger with `funding
 User-facing label: **Daily Ad Rewards**. Display concise, accurate conditions: rewards depend on eligible sponsor campaigns and available sponsor-pool funds; per-view amounts and daily limits are shown on the active plan. Do not describe rewards as guaranteed income, interest, investment returns, or a fixed return on a subscription. Plan purchases pay for the stated platform service, not a guaranteed profit.
 
 ## Database
-Apply migrations in order: 0001_core_identity.sql through 0006_sponsor_revenue_funding.sql. Back up D1 and verify the existing schema before applying.
+Apply migrations in order: 0001_core_identity.sql through 0008_reward_plan_duration.sql. Back up D1 and verify the existing schema before applying.
 
 ## Admin funding endpoint
 - POST `/api/admin/rewards/funding` with `{poolId,sponsorName,receiptReference,amountPkr,receivedAt,notes?}`.
@@ -34,4 +34,10 @@ UI routes: /signup, /login, /forgot-password, /reset-password. Tokens are stored
 Set RESEND_API_KEY, EMAIL_FROM, APP_URL, SESSION_SECRET (32+ random characters), and the real D1 database binding/ID. Store secrets in Cloudflare, never Git.
 
 ## Remaining launch work
-There is not yet an Admin Panel UI for creating/funding pools, defining plans, uploading sponsored creatives, and assigning placements. The funding API is present, but the operator still needs an admin UI. Plan purchase checkout is also not implemented; until it exists, subscription activation is a controlled admin action after independent payment verification. No migrations, build, typecheck or automated integration tests have been run. Keep payment switches, pools, plans and ads disabled until provider/legal checks, funding verification, terms and accounting are complete.
+Admin UI routes added on this branch: `/admin/rewards` manages sponsor pools, sponsor-revenue receipts, plans, sponsored creatives and plan placements; `/admin/transactions` manages payment switches/limits, incoming/outgoing account records and pending transaction reviews. These are partial admin controls, not yet a complete site-wide settings console. Seven disabled service tiers are seeded by migration 0008 (PKR 200, 500, 1,000, 3,000, 5,000, 8,000 and 10,000; each 20 days). Their daily ad-view limits are 1, 3, 5, 15, 25, 40 and 50. The PKR 1 per-view amount is only a non-production placeholder; an admin must replace it with an amount supported by actual sponsor contracts and verified pool funding. All tiers remain disabled by default. Plan activation now derives its end date from the configured duration. Plan purchase checkout is not implemented; until it exists, subscription activation is a controlled admin action after independent payment verification. Other site-wide controls (user moderation, announcements, referral policy, legal pages and general ad/network integrations) are not yet implemented. No migrations, build, typecheck or automated integration tests have been run. Keep payment switches, pools, plans and ads disabled until provider/legal checks, funding verification, terms and accounting are complete.
+
+
+## Admin UI routes added in this branch
+- `/admin/rewards`: manage reward pools, record independently verified sponsor receipts, configure service plan price/duration/view limits/reward rate, create sponsored ad records, enable/disable ads and assign ads to plans.
+- `/admin/transactions`: configure manual-payment switches and amount limits, manage incoming JazzCash/EasyPaisa/SadaPay/UPaisa/bank IBAN records, manage outbound payout accounts, and review pending deposits and sponsor-funded withdrawals.
+- All real-money switches, pools, plans and ads remain OFF by default. Do not enable them until provider permission, legal review, backups, migrations and tests are complete.

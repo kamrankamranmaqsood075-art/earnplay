@@ -83,6 +83,12 @@ export async function POST(req: Request) {
       }
       const pool = await db.prepare('SELECT id FROM reward_pools WHERE id=?').bind(poolId).first();
       if (!pool) return NextResponse.json({ error: 'Select an existing sponsor pool.' }, { status: 400 });
+      const activeUse = await db.prepare(`SELECT COUNT(*) AS total FROM user_subscriptions
+        WHERE plan_id=? AND status='active' AND starts_at<=CURRENT_TIMESTAMP
+          AND (ends_at IS NULL OR ends_at>CURRENT_TIMESTAMP)`).bind(id).first<any>();
+      if (activeUse?.total > 0) {
+        return NextResponse.json({ error: 'This plan has active subscribers. Create a new plan ID for changed terms so existing users keep their agreed plan.' }, { status: 409 });
+      }
       await db.prepare(`INSERT INTO reward_plans(id,name,price_pkr,daily_view_limit,reward_per_view_pkr,timer_seconds,reward_pool_id,duration_days,enabled)
         VALUES(?,?,?,?,?,?,?,?,0)
         ON CONFLICT(id) DO UPDATE SET name=excluded.name,price_pkr=excluded.price_pkr,

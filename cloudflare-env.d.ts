@@ -1,4 +1,4 @@
-import '@cloudflare/workers-types';
+/// <reference types="@cloudflare/workers-types" />
 
 declare global {
   interface CloudflareEnv {

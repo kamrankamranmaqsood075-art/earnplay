@@ -1,0 +1,31 @@
+{
+  "name": "earnplay-starter",
+  "version": "1.8.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types",
+    "test:db": "python3 -m unittest discover -s tests -v",
+    "check": "npm run lint && npx tsc --noEmit && npm run test:db"
+  },
+  "dependencies": {
+    "next": "15.5.9",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "@opennextjs/cloudflare": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.9",
+    "typescript": "^5.7",
+    "wrangler": "latest",
+    "@cloudflare/workers-types": "latest"
+  }
+}

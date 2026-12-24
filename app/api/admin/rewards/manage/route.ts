@@ -13,7 +13,7 @@ async function audit(db: any, adminId: string, action: string, entity: string, i
     VALUES(?,?,?,?,?,?)`).bind(crypto.randomUUID(), adminId, action, entity, id, JSON.stringify(details)).run();
 }
 
-export async function GET(req: Request) {
+export async function GET() {
   const admin = await requireAdmin();
   if (!admin) return NextResponse.json({ error: 'Admin access required.' }, { status: 403 });
   const db = await getDB();
@@ -149,7 +149,7 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ error: 'Unsupported admin action.' }, { status: 400 });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Could not save this setting. Check the values and database migration status.' }, { status: 409 });
   }
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { currentUser } from '@/lib/server/auth';
 import { getDB } from '@/lib/server/db';
+import { pakistanDayStartUnix } from '@/lib/server/time';
 export const runtime = 'edge';
 
 export async function GET() {
@@ -20,8 +21,7 @@ export async function GET() {
     ORDER BY s.created_at DESC LIMIT 1
   `).bind(user.id).first<any>();
   if (!subscription) return NextResponse.json({ activePlan: null, ads: [] });
-  const dayStart = new Date(); dayStart.setHours(0,0,0,0);
-  const start = Math.floor(dayStart.getTime()/1000);
+  const start = pakistanDayStartUnix();
   const count = await db.prepare("SELECT COUNT(*) AS total FROM ad_reward_claims WHERE user_id=? AND claimed_at>=?")
     .bind(user.id,start).first<any>();
   const ads = await db.prepare(`

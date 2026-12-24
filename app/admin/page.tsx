@@ -2,8 +2,6 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/server/auth';
 
-export const runtime = 'edge';
-
 export default async function AdminHomePage() {
   const admin = await requireAdmin();
   if (!admin) redirect('/login');

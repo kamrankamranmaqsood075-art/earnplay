@@ -98,7 +98,7 @@ export async function POST(req: Request) {
       const id = text(body.id, 80), enabled = body.enabled === true ? 1 : 0;
       if (!idPattern.test(id)) return NextResponse.json({ error: 'Valid plan ID is required.' }, { status: 400 });
       const result = await db.prepare(`UPDATE reward_plans SET enabled=?,updated_at=CURRENT_TIMESTAMP
-        WHERE id=? AND (?=0 OR EXISTS(SELECT 1 FROM reward_pools p WHERE p.id=reward_plans.reward_pool_id AND p.enabled=1 AND p.remaining_pkr>0))`)
+        WHERE id=? AND (?=0 OR (EXISTS(SELECT 1 FROM reward_pools p WHERE p.id=reward_plans.reward_pool_id AND p.enabled=1 AND p.remaining_pkr>0) AND EXISTS(SELECT 1 FROM plan_ad_placements pa JOIN sponsored_ads a ON a.id=pa.ad_id WHERE pa.plan_id=reward_plans.id AND a.enabled=1)))`)
         .bind(enabled,id,enabled).run();
       if (!result.meta?.changes) return NextResponse.json({ error: 'Plan not found or its sponsor pool is not enabled and funded.' }, { status: 409 });
       await audit(db, admin.id, 'toggle_reward_plan', 'reward_plan', id, { enabled: !!enabled });

@@ -19,7 +19,7 @@ export async function GET(){
   db.prepare('SELECT * FROM payment_methods ORDER BY created_at DESC').all(),
   db.prepare('SELECT * FROM payout_accounts ORDER BY created_at DESC').all(),
   db.prepare(`SELECT d.*,u.email,m.display_name AS payment_method_name FROM deposit_requests d JOIN users u ON u.id=d.user_id JOIN payment_methods m ON m.id=d.payment_method_id WHERE d.status='pending' ORDER BY d.created_at ASC LIMIT 100`).all(),
-  db.prepare(`SELECT w.*,u.email FROM withdrawal_requests w JOIN users u ON u.id=w.user_id WHERE w.status IN ('pending','approved') ORDER BY w.created_at ASC LIMIT 100`).all()
+  db.prepare(`SELECT w.*,u.email FROM withdrawal_requests w JOIN users u ON u.id=w.user_id WHERE w.status IN ('pending','approved') AND w.funding_source='sponsor_ad_revenue' ORDER BY w.created_at ASC LIMIT 100`).all()
  ]);
  return NextResponse.json({settings,methods:methods.results||[],payoutAccounts:payouts.results||[],deposits:deposits.results||[],withdrawals:withdrawals.results||[]});
 }

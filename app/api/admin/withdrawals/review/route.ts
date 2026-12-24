@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   const id=typeof body.id==='string'?body.id:'',action=body.action,note=typeof body.note==='string'?body.note.trim().slice(0,500):'';
   if(!id||!['approve','reject'].includes(action))return NextResponse.json({error:'Provide a request ID and approve/reject action.'},{status:400});
   const db=await getDB(),stamp=new Date().toISOString(),next=action==='approve'?'approved':'rejected';
-  const update=db.prepare("UPDATE withdrawal_requests SET status=?,admin_note=?,reviewed_by=?,reviewed_at=? WHERE id=? AND status='pending'")
+  const update=db.prepare("UPDATE withdrawal_requests SET status=?,admin_note=?,reviewed_by=?,reviewed_at=? WHERE id=? AND status='pending' AND funding_source='sponsor_ad_revenue'")
     .bind(next,note,admin.id,stamp,id);
   const audit=db.prepare('INSERT INTO admin_audit_logs(id,admin_user_id,action,entity_type,entity_id,details) VALUES(?,?,?,?,?,?)')
     .bind(crypto.randomUUID(),admin.id,`withdrawal_${action}`,'withdrawal',id,note);

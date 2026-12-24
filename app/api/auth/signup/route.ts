@@ -4,7 +4,6 @@ import { hashPassword } from '@/lib/server/auth';
 import { createAuthToken } from '@/lib/server/auth-tokens';
 import { appUrl, sendAccountEmail, escapeHtml } from '@/lib/server/email';
 import { rateLimit, rejectCrossOrigin } from '@/lib/server/request-security';
-export const runtime = 'edge';
 export async function POST(req: Request) {
  const originError=rejectCrossOrigin(req);if(originError)return originError;
  let body:any;try{body=await req.json()}catch{return NextResponse.json({error:'Invalid request.'},{status:400})}

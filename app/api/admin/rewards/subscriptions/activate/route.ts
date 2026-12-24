@@ -2,8 +2,6 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/server/auth';
 import { getDB } from '@/lib/server/db';
 import { rateLimit, rejectCrossOrigin } from '@/lib/server/request-security';
-export const runtime = 'edge';
-
 // This is the post-payment activation hook. It must only be called after the
 // operator has independently confirmed the plan purchase payment.
 export async function POST(req: Request) {

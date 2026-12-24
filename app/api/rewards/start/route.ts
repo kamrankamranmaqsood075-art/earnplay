@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { currentUser } from '@/lib/server/auth';
 import { getDB } from '@/lib/server/db';
+import { pakistanDayStartUnix } from '@/lib/server/time';
 import { rateLimit, rejectCrossOrigin } from '@/lib/server/request-security';
 export const runtime = 'edge';
 
@@ -30,9 +31,9 @@ export async function POST(req: Request) {
       AND (a.ends_at IS NULL OR a.ends_at>CURRENT_TIMESTAMP)
   `).bind(adId,sub.plan_id).first();
   if(!ad) return NextResponse.json({error:'This placement is not available on your plan.'},{status:404});
-  const dayStart=new Date();dayStart.setHours(0,0,0,0);
+  const dayStart = pakistanDayStartUnix();
   const claimed=await db.prepare('SELECT COUNT(*) AS total FROM ad_reward_claims WHERE user_id=? AND claimed_at>=?')
-    .bind(user.id,Math.floor(dayStart.getTime()/1000)).first<any>();
+    .bind(user.id,dayStart).first<any>();
   if((claimed?.total??0)>=sub.daily_view_limit) return NextResponse.json({error:'You have reached your daily reward limit.'},{status:409});
   const active=await db.prepare("SELECT id FROM ad_view_sessions WHERE user_id=? AND status='started' AND expires_at>? LIMIT 1").bind(user.id,now).first();
   if(active) return NextResponse.json({error:'Finish or let your current viewing session expire first.'},{status:409});

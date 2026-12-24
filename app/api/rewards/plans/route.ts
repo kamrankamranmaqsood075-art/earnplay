@@ -9,7 +9,7 @@ export async function GET() {
   const db=await getDB();
   const plans=await db.prepare(`
     SELECT p.id,p.name,p.price_pkr,p.daily_view_limit,p.reward_per_view_pkr,
-      p.timer_seconds,rp.remaining_pkr,rp.enabled AS pool_enabled
+      p.timer_seconds,p.duration_days,rp.remaining_pkr,rp.enabled AS pool_enabled
     FROM reward_plans p JOIN reward_pools rp ON rp.id=p.reward_pool_id
     WHERE p.enabled=1
     ORDER BY p.price_pkr ASC,p.name ASC
@@ -24,7 +24,7 @@ export async function GET() {
     id:p.id,name:p.name,pricePkr:p.price_pkr,dailyAdCount:p.daily_view_limit,
     rewardPerViewPkr:p.reward_per_view_pkr,
     potentialDailyRewardPkr:p.daily_view_limit*p.reward_per_view_pkr,
-    timerSeconds:p.timer_seconds,poolAvailablePkr:p.remaining_pkr,
+    timerSeconds:p.timer_seconds,durationDays:p.duration_days,poolAvailablePkr:p.remaining_pkr,
     poolEnabled:!!p.pool_enabled,active:p.id===active?.plan_id
   }));
   return NextResponse.json({plans:results});

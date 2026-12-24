@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   ]);
   if(!user||!plan)return NextResponse.json({error:'Active verified user or enabled plan not found.'},{status:404});
   const durationDays=Number((plan as any).duration_days)||20;
-  const endsAt=new Date(Date.now()+durationDays*86400*1000).toISOString();
+  const endsAt=new Date(Date.now()+durationDays*86400*1000).toISOString().replace('T',' ').replace('Z','').slice(0,19);
   const id=crypto.randomUUID();
   await db.batch([
     db.prepare("UPDATE user_subscriptions SET status='expired' WHERE user_id=? AND status='active'").bind(userId),

@@ -3,7 +3,6 @@ import {getDB} from '@/lib/server/db';
 import {createAuthToken} from '@/lib/server/auth-tokens';
 import {sendAccountEmail,escapeHtml,appUrl} from '@/lib/server/email';
 import {rateLimit,rejectCrossOrigin} from '@/lib/server/request-security';
-export const runtime='edge';
 export async function POST(req:Request){
  const originError=rejectCrossOrigin(req);if(originError)return originError;
  let body:any;try{body=await req.json()}catch{return NextResponse.json({error:'Invalid request.'},{status:400})}

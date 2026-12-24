@@ -14,7 +14,7 @@
     "check": "npm run lint && npx tsc --noEmit && npm run test:db"
   },
   "dependencies": {
-    "next": "15.5.9",
+    "next": "15.5.31",
     "react": "19.1.1",
     "react-dom": "19.1.1",
     "@opennextjs/cloudflare": "latest"
@@ -24,7 +24,7 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "eslint": "^9",
-    "eslint-config-next": "15.5.9",
+    "eslint-config-next": "15.5.31",
     "typescript": "^5.7",
     "wrangler": "latest",
     "@cloudflare/workers-types": "latest"

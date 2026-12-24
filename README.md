@@ -20,7 +20,7 @@ Never commit secrets, real account numbers, sponsor receipts, or production user
 
 ## Database migrations
 
-Review and apply migrations in order, 0001 through 0010, to a backed-up D1 database. First test against a separate staging database. The repository test suite applies every migration to an in-memory SQLite database:
+Review and apply migrations in order, 0001 through 0011, to a backed-up D1 database. First test against a separate staging database. The repository test suite applies every migration to an in-memory SQLite database:
 
 ```sh
 npm run test:db
@@ -39,7 +39,7 @@ GitHub Actions runs lint, TypeScript, database integration tests, Next.js build,
 
 ## Important launch restrictions
 
-- Deposits, withdrawals, reward pools, plans and sponsored ads are disabled by default.
+- Deposits, withdrawals, reward pools, plans, sponsored ads and third-party network ad units are disabled by default.
 - Reward pools may be funded only by independently verified sponsor advertising revenue. User deposits and plan subscription payments must never fund reward pools.
 - Reward rates must be supported by real sponsor agreements and available pool balances. Dashboard estimates are not guaranteed earnings.
 - Subscription checkout is not yet implemented; plan activation is a manual admin action after payment verification.

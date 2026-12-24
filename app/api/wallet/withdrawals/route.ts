@@ -2,8 +2,6 @@ import { NextResponse } from 'next/server';
 import { currentUser } from '@/lib/server/auth';
 import { getDB } from '@/lib/server/db';
 import { rateLimit, rejectCrossOrigin } from '@/lib/server/request-security';
-export const runtime = 'edge';
-
 export async function GET() {
   const user=await currentUser(); if(!user) return NextResponse.json({error:'Sign in required.'},{status:401});
   const db=await getDB();

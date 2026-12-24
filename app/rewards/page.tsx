@@ -96,7 +96,7 @@ export default function RewardsPage() {
         <div><strong>{money(plan.poolAvailablePkr)}</strong><p>Available sponsor pool</p></div>
       </div>
       <p style={{fontSize:13,color:'#667085'}}>Daily rewards depend on eligible sponsored ads, completed view requirements and available sponsor funding. The total is a maximum estimate, not a guaranteed amount.</p>
-      <p>Today's completed rewards: {plan.claimedToday} / {plan.dailyLimit}</p>
+      <p>Today&apos;s completed rewards: {plan.claimedToday} / {plan.dailyLimit}</p>
     </section>}
 
     {session&&<section style={{border:'1px solid #12b76a',borderRadius:12,padding:16,marginBottom:20}}>

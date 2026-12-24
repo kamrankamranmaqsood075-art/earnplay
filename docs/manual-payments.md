@@ -6,7 +6,7 @@ All real-money settings remain OFF by default. This branch is not production-rea
 Manual/P2P transfers, small amounts, or using different personal accounts do not automatically make business use permissible. Confirm the EarnPlay activity and account type with each bank/wallet provider in writing and obtain applicable legal/compliance advice. Never split/rotate accounts to evade limits or review. Never collect MPIN, OTP, passwords, card details or banking credentials.
 
 ## Database
-Apply migrations in order: 0001_core_identity.sql, 0002_manual_payments.sql, 0003_payment_reference_guard.sql, 0004_admin_auth_security.sql. The latest migration adds verified-email state, hashed one-time tokens, admin audit logs and the payout-account reference on withdrawals. Back up D1 and verify the existing schema before applying.
+Apply migrations in order: 0001_core_identity.sql, 0002_manual_payments.sql, 0003_payment_reference_guard.sql, 0004_admin_auth_security.sql. The latest migration adds verified-email state, session-version revocation, hashed one-time tokens, admin audit logs and the payout-account reference on withdrawals. Back up D1 and verify the existing schema before applying.
 
 ## Admin transaction endpoints
 All endpoints require a server-verified admin session, same-origin request and rate limit:
@@ -17,7 +17,7 @@ All actions create an admin audit record. The unique ledger request key prevents
 
 ## Email verification and password reset
 Signup creates a user with no session and emails a 24-hour verification link. GET /api/auth/verify-email?token=... consumes it and marks the email verified. Login and authenticated sessions require email_verified_at.
-POST /api/auth/verification/resend with {email} resends a verification link. POST /api/auth/password/forgot with {email} sends a 30-minute reset link and returns a generic response. POST /api/auth/password/reset with {token,password} consumes the one-time token and updates the password.
+POST /api/auth/verification/resend with {email} resends a verification link. POST /api/auth/password/forgot with {email} sends a 30-minute reset link and returns a generic response. POST /api/auth/password/reset with {token,password} consumes the one-time token, updates the password and increments session_version to invalidate all existing sessions.
 UI routes: /signup, /login, /forgot-password, /reset-password. Tokens are stored as SHA-256 hashes, not plaintext.
 
 ## Required Cloudflare Worker secrets/vars

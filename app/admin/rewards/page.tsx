@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
 
 type Pool = { id:string; name:string; total_funded_pkr:number; remaining_pkr:number; enabled:number };
 type Plan = { id:string; name:string; price_pkr:number; daily_view_limit:number; reward_per_view_pkr:number; timer_seconds:number; duration_days:number; reward_pool_id:string; enabled:number };
@@ -28,7 +28,7 @@ export default function AdminRewardsPage(){
   }
   useEffect(()=>{load().catch(e=>setError(e.message));},[]);
 
-  async function recordFunding(e:React.FormEvent){
+  async function recordFunding(e:FormEvent){
     e.preventDefault();setBusy(true);setError('');setMessage('');
     try{
       const res=await fetch('/api/admin/rewards/funding',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...funding,amountPkr:Number(funding.amountPkr),receivedAt:new Date(funding.receivedAt+'T12:00:00Z').toISOString()})});

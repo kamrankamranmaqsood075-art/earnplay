@@ -1,5 +1,13 @@
 -- Enforce sponsor-revenue provenance and prevent concurrent over-reservation.
 -- Wallet ledger and sponsor receipts are append-only; corrections require reversal entries.
+CREATE TRIGGER IF NOT EXISTS sponsor_receipt_admin_guard
+BEFORE INSERT ON sponsor_revenue_funding
+BEGIN
+  SELECT CASE WHEN NOT EXISTS (
+    SELECT 1 FROM users WHERE id=NEW.verified_by AND role='admin' AND status='active'
+  ) THEN RAISE(ABORT, 'sponsor receipts must be verified by an active admin') END;
+END;
+
 CREATE TRIGGER IF NOT EXISTS wallet_sponsor_credit_guard
 BEFORE INSERT ON wallet_ledger
 WHEN NEW.funding_source='sponsor_ad_revenue' AND NEW.direction='credit'

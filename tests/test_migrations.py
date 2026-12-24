@@ -102,8 +102,13 @@ class MigrationIntegrationTests(unittest.TestCase):
                    (id,user_id,request_type,request_id,direction,amount_pkr,funding_source)
                    VALUES ('manual-sponsor','user-1','adjustment','fake','credit',10,'sponsor_ad_revenue')"""
             )
+        self.db.execute(
+            """INSERT INTO wallet_ledger
+               (id,user_id,request_type,request_id,direction,amount_pkr,funding_source)
+               VALUES ('ordinary-credit','user-1','adjustment','ordinary-1','credit',20,'non_sponsor')"""
+        )
         with self.assertRaises(sqlite3.IntegrityError):
-            self.db.execute("UPDATE wallet_ledger SET amount_pkr=999 WHERE id='missing'")
+            self.db.execute("UPDATE wallet_ledger SET amount_pkr=999 WHERE id='ordinary-credit'")
         self.db.execute(
             """INSERT INTO sponsor_revenue_funding
                (id,pool_id,sponsor_name,receipt_reference,amount_pkr,received_at,verified_by)
